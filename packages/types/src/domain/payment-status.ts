@@ -1,0 +1,8 @@
+export enum PaymentStatus {
+  AUTHORIZED = "AUTHORIZED",
+  CAPTURED = "CAPTURED",
+  FAILED = "FAILED",
+  PENDING = "PENDING",
+  REFUNDED = "REFUNDED"
+}
+

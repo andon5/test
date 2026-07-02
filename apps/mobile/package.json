@@ -1,0 +1,26 @@
+{
+  "name": "@airwash/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "android": "expo start --android",
+    "dev": "expo start",
+    "ios": "expo start --ios",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@airwash/types": "workspace:*",
+    "@airwash/ui": "workspace:*",
+    "@airwash/utils": "workspace:*",
+    "expo": "~53.0.0",
+    "expo-status-bar": "~2.2.0",
+    "react": "^19.0.0",
+    "react-native": "0.79.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}
+

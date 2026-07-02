@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  DETAILER
+  ADMIN
+}
+
+enum DetailerStatus {
+  PENDING_REVIEW
+  ACTIVE
+  SUSPENDED
+}
+
+enum BookingStatus {
+  CREATED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  REFUNDED
+  FAILED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  phone        String?  @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  detailerProfile DetailerProfile?
+  bookings         Booking[]         @relation("ClientBookings")
+  reviews          Review[]          @relation("AuthorReviews")
+}
+
+model DetailerProfile {
+  id              String         @id @default(uuid())
+  userId          String         @unique
+  displayName     String
+  bio             String?
+  city            String
+  serviceRadiusKm Int            @default(10)
+  ratingAvg       Decimal        @default(0) @db.Decimal(3, 2)
+  ratingCount     Int            @default(0)
+  status          DetailerStatus @default(PENDING_REVIEW)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user           User              @relation(fields: [userId], references: [id])
+  portfolioItems PortfolioItem[]
+  services       DetailerService[]
+  bookings       Booking[]
+  reviews        Review[]
+}
+
+model PortfolioItem {
+  id          String   @id @default(uuid())
+  detailerId  String
+  title       String?
+  beforeUrl   String?
+  afterUrl    String
+  description String?
+  createdAt   DateTime @default(now())
+
+  detailer DetailerProfile @relation(fields: [detailerId], references: [id])
+}
+
+model ServiceCategory {
+  id       String    @id @default(uuid())
+  slug     String    @unique
+  name     String
+  services Service[]
+}
+
+model Service {
+  id              String   @id @default(uuid())
+  categoryId      String
+  slug            String   @unique
+  name            String
+  basePriceAmount Decimal  @db.Decimal(10, 2)
+  durationMinutes Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category  ServiceCategory  @relation(fields: [categoryId], references: [id])
+  detailers DetailerService[]
+  bookings  Booking[]
+}
+
+model DetailerService {
+  detailerId      String
+  serviceId       String
+  priceAmount     Decimal? @db.Decimal(10, 2)
+  durationMinutes Int?
+
+  detailer DetailerProfile @relation(fields: [detailerId], references: [id])
+  service  Service         @relation(fields: [serviceId], references: [id])
+
+  @@id([detailerId, serviceId])
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  clientId        String
+  detailerId      String
+  serviceId       String
+  scheduledAt     DateTime
+  locationAddress String
+  locationLat     Decimal?      @db.Decimal(9, 6)
+  locationLng     Decimal?      @db.Decimal(9, 6)
+  status          BookingStatus @default(CREATED)
+  quotedPrice     Decimal       @db.Decimal(10, 2)
+  currency        String        @default("UAH")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  client   User            @relation("ClientBookings", fields: [clientId], references: [id])
+  detailer DetailerProfile @relation(fields: [detailerId], references: [id])
+  service  Service         @relation(fields: [serviceId], references: [id])
+  payment  Payment?
+  review   Review?
+}
+
+model Payment {
+  id                String        @id @default(uuid())
+  bookingId         String        @unique
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("UAH")
+  status            PaymentStatus @default(PENDING)
+  provider          String?
+  providerPaymentId String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  bookingId  String   @unique
+  authorId   String
+  detailerId String
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  booking  Booking         @relation(fields: [bookingId], references: [id])
+  author   User            @relation("AuthorReviews", fields: [authorId], references: [id])
+  detailer DetailerProfile @relation(fields: [detailerId], references: [id])
+}
+

@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@airwash/config/*": ["packages/config/*"],
+      "@airwash/types": ["packages/types/src"],
+      "@airwash/types/*": ["packages/types/src/*"],
+      "@airwash/ui": ["packages/ui/src"],
+      "@airwash/ui/*": ["packages/ui/src/*"],
+      "@airwash/utils": ["packages/utils/src"],
+      "@airwash/utils/*": ["packages/utils/src/*"]
+    },
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022"
+  }
+}
