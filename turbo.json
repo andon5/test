@@ -19,7 +19,12 @@
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "outputs": [],
-      cache;
+      
+      "typecheck"
+      "typecheck": {
+        "dependsOn": ["^typecheck"],
+        "outputs": []
+      }
     }
   }
 }
